@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>账单记录复核</title>
+  <link rel="stylesheet" href="keepraw/theme.css">
+  <link rel="stylesheet" href="keepraw/components.css">
+  <style>
+    main { max-inline-size: 48rem; margin: auto; padding: var(--kr-space-4); }
+    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--kr-space-3); margin-block-end: var(--kr-space-4); }
+    .kr-dialog { max-block-size: calc(100dvh - 2rem); overflow-y: auto; }
+    .kr-dialog p { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body class="kr-ui">
+  <main>
+    <header>
+      <h1 class="kr-page-title">账单复核</h1>
+      <button class="kr-button" type="button" id="theme" aria-pressed="false">深色模式</button>
+    </header>
+    <section class="kr-detail" aria-labelledby="record">
+      <h2 class="kr-card-title" id="record">账单 KR-001</h2>
+      <p class="kr-number">HKD 1,280.00</p>
+      <button class="kr-button" type="button" id="open">查看详情</button>
+      <p id="result" role="status">待复核</p>
+    </section>
+  </main>
+  <dialog class="kr-dialog" id="detail" aria-labelledby="detail-title">
+    <h2 class="kr-section-heading" id="detail-title">账单 KR-001 详情</h2>
+    <p>本期入账金额 <span class="kr-number">HKD 1,280.00</span></p>
+    <form method="dialog" class="kr-actions">
+      <button class="kr-button" autofocus>返回账单</button>
+      <button class="kr-button" data-variant="danger" type="button" id="exclude">排除记录</button>
+    </form>
+  </dialog>
+  <dialog class="kr-dialog" id="confirm" aria-labelledby="confirm-title" aria-describedby="impact">
+    <h2 class="kr-section-heading" id="confirm-title">排除这条记录？</h2>
+    <p id="impact">本次汇总将排除账单 KR-001 的 HKD 1,280.00，保留原始凭证。</p>
+    <form method="dialog" class="kr-actions">
+      <button class="kr-button" value="cancel" autofocus>取消</button>
+      <button class="kr-button" value="exclude" data-variant="danger">确认排除</button>
+    </form>
+  </dialog>
+  <script>
+    const byId = id => document.getElementById(id)
+    const detail = byId('detail')
+    const confirmDialog = byId('confirm')
+    const trigger = byId('exclude')
+    const openDetail = byId('open')
+    const theme = byId('theme')
+    theme.addEventListener('click', () => {
+      const dark = document.documentElement.dataset.theme !== 'dark'
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+      theme.setAttribute('aria-pressed', String(dark))
+    })
+    openDetail.addEventListener('click', () => detail.showModal())
+    detail.addEventListener('close', () => openDetail.focus())
+    trigger.addEventListener('click', () => {
+      confirmDialog.returnValue = ''
+      confirmDialog.showModal()
+    })
+    confirmDialog.addEventListener('close', () => {
+      if (confirmDialog.returnValue !== 'exclude') {
+        if (detail.open) trigger.focus()
+        return
+      }
+      // 本地演示只更新可见状态。业务接入时另行处理请求、失败和重试。
+      trigger.disabled = true
+      byId('result').textContent = '已排除 KR-001，原始凭证已保留'
+      detail.close()
+    })
+  </script>
+</body>
+</html>

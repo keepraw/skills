@@ -1,0 +1,13 @@
+interface:
+  display_name: Frontend Component Reuse
+  short_description: 优先复用现有前端组件，适配 Keepraw 设计规范并实测交互
+  default_prompt: 使用 $frontend-component-reuse 检查当前项目的组件和依赖，沿用现有设计系统实现需求并验证交互。
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true
